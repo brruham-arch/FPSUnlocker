@@ -145,15 +145,8 @@ static void onLoad() {
     // 1. Patch GetBestRefreshRate → return TARGET_FPS
     hookGetBestRefreshRate(gtasaBase);
 
-    // 2. Hook OS_ScreenSetRefresh
-    uintptr_t osRefreshAddr = gtasaBase + 0x268D64; // Thumb addr
-    snprintf(buf, sizeof(buf), "[OS_ScreenSetRefresh] addr=0x%x", (unsigned)(osRefreshAddr+1));
-    writeLog(buf);
-    if (patchThumb(osRefreshAddr | 1, (void*)hooked_OSSetRefresh, (void**)&orig_OSSetRefresh)) {
-        writeLog("[OS_ScreenSetRefresh] hooked OK");
-    } else {
-        writeLog("[OS_ScreenSetRefresh] FAILED");
-    }
+    // 2. OS_ScreenSetRefresh DINONAKTIFKAN - ukuran 2 bytes terlalu kecil untuk trampoline
+    writeLog("[OS_ScreenSetRefresh] SKIP - fungsi terlalu kecil (2 bytes)");
 
     // 3. Hook Java SetRefreshRate via dlsym (lebih aman)
     void* sampLib = dlopen("libsamp.so", RTLD_NOLOAD | RTLD_GLOBAL);
